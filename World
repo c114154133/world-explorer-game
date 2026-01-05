@@ -1,0 +1,1031 @@
+import React, { useState } from 'react';
+import { Trophy, BookOpen, Map as MapIcon, CheckCircle, XCircle, RefreshCcw, Globe, Sparkles } from 'lucide-react';
+
+// --- 資料庫 (Data) ---
+// 難度設定：適合國中生 (Junior High School)
+const countriesData = {
+  taiwan: {
+    id: 'taiwan',
+    name: '台灣',
+    nameEn: 'Taiwan',
+    emoji: '🇹🇼',
+    x: 856, y: 189,
+    descEn: "Taiwan is a beautiful island in East Asia, famous for its high-tech industry and delicious street food.",
+    descCn: "台灣是東亞一個美麗的島嶼，以高科技產業和美味的街頭小吃聞名。",
+    features: [
+      { 
+        en: "Bubble Tea", cn: "珍珠奶茶", icon: "🧋",
+        desc: "A sweet tea drink invented in Taiwan with chewy tapioca balls." 
+      },
+      { 
+        en: "Formosan Black Bear", cn: "台灣黑熊", icon: "🐻",
+        desc: "A bear with a distinctive V-shaped white mark on its chest." 
+      },
+      { 
+        en: "Taipei 101", cn: "台北101", icon: "🏙️",
+        desc: "A skyscraper shaped like a bamboo stalk, once the tallest in the world." 
+      }
+    ],
+    quiz: [
+      {
+        q: "What is the special ingredient in Bubble Tea?",
+        options: ["Jelly", "Tapioca balls (Pearls)", "Chocolate"],
+        answer: 1
+      },
+      {
+        q: "What shape is the white mark on the Formosan Black Bear's chest?",
+        options: ["V-shape", "O-shape", "X-shape"],
+        answer: 0
+      },
+      {
+        q: "What does the design of Taipei 101 look like?",
+        options: ["A tree", "A bamboo stalk", "A mountain"],
+        answer: 1
+      }
+    ]
+  },
+  japan: {
+    id: 'japan',
+    name: '日本',
+    nameEn: 'Japan',
+    emoji: '🇯🇵',
+    x: 904, y: 153,
+    descEn: "Japan is an island country known for its rich history, anime culture, and beautiful cherry blossoms.",
+    descCn: "日本是一個島國，以其豐富的歷史、動漫文化和美麗的櫻花而聞名。",
+    features: [
+      { 
+        en: "Sushi", cn: "壽司", icon: "🍣",
+        desc: "A dish made of vinegared rice topped with raw fish or seafood."
+      },
+      { 
+        en: "Cherry Blossom", cn: "櫻花", icon: "🌸",
+        desc: "Pink flowers that bloom in spring, symbolizing new beginnings."
+      },
+      { 
+        en: "Mount Fuji", cn: "富士山", icon: "🗻",
+        desc: "The highest mountain in Japan, which is also an active volcano."
+      }
+    ],
+    quiz: [
+      {
+        q: "What is the main ingredient of Sushi besides fish?",
+        options: ["Bread", "Vinegared Rice", "Noodles"],
+        answer: 1
+      },
+      {
+        q: "When do Cherry Blossoms usually bloom?",
+        options: ["Winter", "Spring", "Summer"],
+        answer: 1
+      },
+      {
+        q: "Mount Fuji is not just a mountain, it is also a...?",
+        options: ["Volcano", "Desert", "Valley"],
+        answer: 0
+      }
+    ]
+  },
+  south_korea: {
+    id: 'south_korea',
+    name: '韓國',
+    nameEn: 'South Korea',
+    emoji: '🇰🇷',
+    x: 880, y: 162,
+    descEn: "South Korea is in East Asia. It is famous for K-pop music, advanced technology, and spicy food.",
+    descCn: "韓國位於東亞。它以流行音樂(K-pop)、先進科技和辛辣食物聞名。",
+    features: [
+      { 
+        en: "Kimchi", cn: "泡菜", icon: "🥬",
+        desc: "A traditional side dish made of salted and fermented vegetables, usually cabbage."
+      },
+      { 
+        en: "K-pop", cn: "韓國流行音樂", icon: "🎤",
+        desc: "Popular music from South Korea that is famous all over the world."
+      },
+      { 
+        en: "Taekwondo", cn: "跆拳道", icon: "🥋",
+        desc: "A Korean martial art focused on kicking techniques."
+      }
+    ],
+    quiz: [
+      {
+        q: "What is the main vegetable used in Kimchi?",
+        options: ["Carrot", "Cabbage", "Potato"],
+        answer: 1
+      },
+      {
+        q: "What is K-pop short for?",
+        options: ["Korean Popular Music", "Kid's Pop", "King of Pop"],
+        answer: 0
+      },
+      {
+        q: "Taekwondo is a martial art famous for what?",
+        options: ["Punching", "Kicking", "Sword fighting"],
+        answer: 1
+      }
+    ]
+  },
+  china: {
+    id: 'china',
+    name: '中國',
+    nameEn: 'China',
+    emoji: '🇨🇳',
+    x: 810, y: 165,
+    descEn: "China is a large country in East Asia with a history of thousands of years and the largest population.",
+    descCn: "中國是東亞的大國，擁有數千年的歷史和最多的人口。",
+    features: [
+      { 
+        en: "The Great Wall", cn: "萬里長城", icon: "🧱",
+        desc: "A huge wall built thousands of years ago to protect the country."
+      },
+      { 
+        en: "Giant Panda", cn: "貓熊", icon: "🐼",
+        desc: "A black and white bear that loves eating bamboo and lives in forests."
+      },
+      { 
+        en: "Dumplings", cn: "水餃", icon: "🥟",
+        desc: "A popular food consisting of meat and vegetables wrapped in dough."
+      }
+    ],
+    quiz: [
+      {
+        q: "Why was the Great Wall built?",
+        options: ["For decoration", "To protect the country", "For racing"],
+        answer: 1
+      },
+      {
+        q: "What is the Giant Panda's favorite food?",
+        options: ["Fish", "Bamboo", "Carrots"],
+        answer: 1
+      },
+      {
+        q: "What is inside a dumpling?",
+        options: ["Meat and vegetables", "Only rice", "Bread"],
+        answer: 0
+      }
+    ]
+  },
+  thailand: {
+    id: 'thailand',
+    name: '泰國',
+    nameEn: 'Thailand',
+    emoji: '🇹🇭',
+    x: 795, y: 230,
+    descEn: "Thailand is in Southeast Asia. It is known for tropical beaches, royal palaces, and being the 'Land of Smiles'.",
+    descCn: "泰國位於東南亞。它以熱帶海灘、皇宮和被稱為「微笑之國」而聞名。",
+    features: [
+      { 
+        en: "Elephant", cn: "大象", icon: "🐘",
+        desc: "The national animal of Thailand, often seen in festivals and art."
+      },
+      { 
+        en: "Pad Thai", cn: "泰式炒河粉", icon: "🍜",
+        desc: "A stir-fried rice noodle dish commonly served as street food."
+      },
+      { 
+        en: "Tuk-tuk", cn: "嘟嘟車", icon: "🛺",
+        desc: "A three-wheeled motorized vehicle used as a taxi."
+      }
+    ],
+    quiz: [
+      {
+        q: "What is the national animal of Thailand?",
+        options: ["Tiger", "Elephant", "Monkey"],
+        answer: 1
+      },
+      {
+        q: "What type of food is Pad Thai?",
+        options: ["Noodle dish", "Soup", "Cake"],
+        answer: 0
+      },
+      {
+        q: "How many wheels does a Tuk-tuk have?",
+        options: ["Two", "Three", "Four"],
+        answer: 1
+      }
+    ]
+  },
+  vietnam: {
+    id: 'vietnam',
+    name: '越南',
+    nameEn: 'Vietnam',
+    emoji: '🇻🇳',
+    x: 825, y: 220,
+    descEn: "Vietnam is a Southeast Asian country known for its beaches, rivers, and bustling cities.",
+    descCn: "越南是一個東南亞國家，以海灘、河流和繁忙的城市聞名。",
+    features: [
+      { 
+        en: "Pho", cn: "越南河粉", icon: "🥣",
+        desc: "A Vietnamese soup consisting of broth, rice noodles, herbs, and meat."
+      },
+      { 
+        en: "Ao Dai", cn: "奧黛 (長衫)", icon: "👗",
+        desc: "A traditional Vietnamese long split tunic worn over trousers."
+      },
+      { 
+        en: "Ha Long Bay", cn: "下龍灣", icon: "⛰️",
+        desc: "A beautiful bay famous for its emerald waters and thousands of limestone islands."
+      }
+    ],
+    quiz: [
+      {
+        q: "What are the main ingredients of Pho?",
+        options: ["Rice and curry", "Broth and noodles", "Bread and butter"],
+        answer: 1
+      },
+      {
+        q: "What is Ao Dai?",
+        options: ["A hat", "A traditional dress", "A type of shoe"],
+        answer: 1
+      },
+      {
+        q: "What is Ha Long Bay famous for?",
+        options: ["Tall buildings", "Limestone islands", "Deserts"],
+        answer: 1
+      }
+    ]
+  },
+  russia: {
+    id: 'russia',
+    name: '俄羅斯',
+    nameEn: 'Russia',
+    emoji: '🇷🇺',
+    x: 650, y: 80,
+    descEn: "Russia is the largest country in the world. It spans across Europe and Asia and has very cold winters.",
+    descCn: "俄羅斯是世界上最大的國家。它橫跨歐洲和亞洲，冬天非常寒冷。",
+    features: [
+      { 
+        en: "Matryoshka Doll", cn: "俄羅斯套娃", icon: "🪆",
+        desc: "Wooden dolls of decreasing size placed one inside another."
+      },
+      { 
+        en: "Red Square", cn: "紅場", icon: "🏰",
+        desc: "A famous city square in Moscow, the capital of Russia."
+      },
+      { 
+        en: "Brown Bear", cn: "棕熊", icon: "🐻",
+        desc: "A large bear commonly found in Russia's vast forests."
+      }
+    ],
+    quiz: [
+      {
+        q: "What is special about Matryoshka dolls?",
+        options: ["They can dance", "They are placed inside one another", "They are made of gold"],
+        answer: 1
+      },
+      {
+        q: "Where is Red Square located?",
+        options: ["In Paris", "In Moscow", "In Beijing"],
+        answer: 1
+      },
+      {
+        q: "Which large animal is a symbol of Russia?",
+        options: ["Lion", "Brown Bear", "Elephant"],
+        answer: 1
+      }
+    ]
+  },
+  usa: {
+    id: 'usa',
+    name: '美國',
+    nameEn: 'USA',
+    emoji: '🇺🇸',
+    x: 236, y: 148,
+    descEn: "The USA is a large country in North America with diverse cultures and famous landmarks.",
+    descCn: "美國是北美洲的一個大國，擁有多元的文化和著名的地標。",
+    features: [
+      { 
+        en: "Statue of Liberty", cn: "自由女神像", icon: "🗽",
+        desc: "A famous gift from France located in New York, holding a torch."
+      },
+      { 
+        en: "Bald Eagle", cn: "白頭海鵰", icon: "🦅",
+        desc: "The national bird of the USA, symbolizing strength and freedom."
+      },
+      { 
+        en: "Hollywood", cn: "好萊塢", icon: "🎬",
+        desc: "The center of the American film industry, located in Los Angeles."
+      }
+    ],
+    quiz: [
+      {
+        q: "Where is the Statue of Liberty located?",
+        options: ["Washington D.C.", "New York", "San Francisco"],
+        answer: 1
+      },
+      {
+        q: "What does the Bald Eagle symbolize?",
+        options: ["Peace", "Freedom and Strength", "Wisdom"],
+        answer: 1
+      },
+      {
+        q: "Hollywood is famous for which industry?",
+        options: ["Movies", "Music", "Cars"],
+        answer: 0
+      }
+    ]
+  },
+  canada: {
+    id: 'canada',
+    name: '加拿大',
+    nameEn: 'Canada',
+    emoji: '🇨🇦',
+    x: 230, y: 80,
+    descEn: "Canada is the second-largest country in the world, located in North America. It is known for cold winters and beautiful nature.",
+    descCn: "加拿大是世界第二大國，位於北美洲。它以寒冷的冬天和美麗的自然景觀聞名。",
+    features: [
+      { 
+        en: "Maple Syrup", cn: "楓糖漿", icon: "🍁",
+        desc: "A sweet syrup made from the sap of maple trees, often eaten with pancakes."
+      },
+      { 
+        en: "Ice Hockey", cn: "冰球", icon: "🏒",
+        desc: "A popular winter team sport played on ice with sticks and a puck."
+      },
+      { 
+        en: "Polar Bear", cn: "北極熊", icon: "🐻‍❄️",
+        desc: "A large white bear that lives in the icy Arctic regions of Canada."
+      }
+    ],
+    quiz: [
+      {
+        q: "Which tree does Maple Syrup come from?",
+        options: ["Oak tree", "Pine tree", "Maple tree"],
+        answer: 2
+      },
+      {
+        q: "Where is Ice Hockey played?",
+        options: ["On grass", "On ice", "In water"],
+        answer: 1
+      },
+      {
+        q: "What color is a Polar Bear?",
+        options: ["Brown", "Black", "White"],
+        answer: 2
+      }
+    ]
+  },
+  mexico: {
+    id: 'mexico',
+    name: '墨西哥',
+    nameEn: 'Mexico',
+    emoji: '🇲🇽',
+    x: 220, y: 200,
+    descEn: "Mexico is in North America. It has vibrant culture, ancient ruins, and spicy food.",
+    descCn: "墨西哥位於北美洲。它擁有充滿活力的文化、古老遺跡和辛辣食物。",
+    features: [
+      { 
+        en: "Taco", cn: "塔可餅", icon: "🌮",
+        desc: "A traditional dish consisting of a corn or wheat tortilla folded around a filling."
+      },
+      { 
+        en: "Chichen Itza", cn: "奇琴伊察", icon: "🏗️",
+        desc: "A large ancient city built by the Maya people with a famous pyramid."
+      },
+      { 
+        en: "Sombrero", cn: "寬邊帽", icon: "🤠",
+        desc: "A broad-brimmed felt or straw hat, typically worn in Mexico."
+      }
+    ],
+    quiz: [
+      {
+        q: "What is a Taco made of?",
+        options: ["Rice paper", "Tortilla with filling", "Bread slices"],
+        answer: 1
+      },
+      {
+        q: "Who built Chichen Itza?",
+        options: ["The Maya people", "The Romans", "The Egyptians"],
+        answer: 0
+      },
+      {
+        q: "What is a Sombrero?",
+        options: ["A shoe", "A hat", "A dance"],
+        answer: 1
+      }
+    ]
+  },
+  uk: {
+    id: 'uk',
+    name: '英國',
+    nameEn: 'United Kingdom',
+    emoji: '🇬🇧',
+    x: 503, y: 99,
+    descEn: "The UK is famous for the Royal Family, tea culture, and historic castles.",
+    descCn: "英國以皇室家族、茶文化和歷史悠久的城堡聞名。",
+    features: [
+      { 
+        en: "Fish and Chips", cn: "炸魚薯條", icon: "🐟",
+        desc: "A traditional hot dish consisting of fried fish and potato chips."
+      },
+      { 
+        en: "Big Ben", cn: "大笨鐘", icon: "🕰️",
+        desc: "The nickname for the Great Bell of the clock tower in London."
+      },
+      { 
+        en: "Double-decker Bus", cn: "雙層巴士", icon: "🚌",
+        desc: "A red bus with two levels, an iconic sight on London streets."
+      }
+    ],
+    quiz: [
+      {
+        q: "What is usually served with fried fish in the UK?",
+        options: ["Rice", "Chips (Fries)", "Salad"],
+        answer: 1
+      },
+      {
+        q: "What is 'Big Ben' actually?",
+        options: ["A clock tower", "The Great Bell", "A bridge"],
+        answer: 1
+      },
+      {
+        q: "What color are the famous Double-decker buses?",
+        options: ["Blue", "Red", "Yellow"],
+        answer: 1
+      }
+    ]
+  },
+  france: {
+    id: 'france',
+    name: '法國',
+    nameEn: 'France',
+    emoji: '🇫🇷',
+    x: 517, y: 122,
+    descEn: "France is known for fashion, art, museums, and delicious pastries.",
+    descCn: "法國以時尚、藝術、博物館和美味的糕點聞名。",
+    features: [
+      { 
+        en: "Eiffel Tower", cn: "艾菲爾鐵塔", icon: "🗼",
+        desc: "An iron tower in Paris, one of the most recognizable structures in the world."
+      },
+      { 
+        en: "Croissant", cn: "可頌麵包", icon: "🥐",
+        desc: "A buttery, flaky, crescent-shaped bread roll."
+      },
+      { 
+        en: "Louvre Museum", cn: "羅浮宮", icon: "🎨",
+        desc: "The world's largest art museum, home to the Mona Lisa painting."
+      }
+    ],
+    quiz: [
+      {
+        q: "Which material is the Eiffel Tower made of?",
+        options: ["Wood", "Iron", "Stone"],
+        answer: 1
+      },
+      {
+        q: "What shape is a Croissant?",
+        options: ["Square", "Crescent (Moon shape)", "Round"],
+        answer: 1
+      },
+      {
+        q: "Which famous painting is in the Louvre Museum?",
+        options: ["Mona Lisa", "Starry Night", "The Scream"],
+        answer: 0
+      }
+    ]
+  },
+  germany: {
+    id: 'germany',
+    name: '德國',
+    nameEn: 'Germany',
+    emoji: '🇩🇪',
+    x: 540, y: 110,
+    descEn: "Germany is in Central Europe. It is famous for its engineering, castles, and sausages.",
+    descCn: "德國位於中歐。它以工程技術、城堡和香腸聞名。",
+    features: [
+      { 
+        en: "Sausage (Wurst)", cn: "香腸", icon: "🌭",
+        desc: "Germany has over 1,000 types of sausages, often eaten with bread."
+      },
+      { 
+        en: "Neuschwanstein Castle", cn: "新天鵝堡", icon: "🏰",
+        desc: "A fairytale castle in the mountains that inspired Disney's castle."
+      },
+      { 
+        en: "Cars", cn: "汽車", icon: "🚗",
+        desc: "Germany is the birthplace of the modern car and famous brands like BMW."
+      }
+    ],
+    quiz: [
+      {
+        q: "Germany is famous for having over 1,000 types of...?",
+        options: ["Cheese", "Sausages", "Bread"],
+        answer: 1
+      },
+      {
+        q: "Which castle inspired the Disney logo?",
+        options: ["Windsor Castle", "Neuschwanstein Castle", "Osaka Castle"],
+        answer: 1
+      },
+      {
+        q: "Which product is Germany very famous for manufacturing?",
+        options: ["Cars", "Phones", "Toys"],
+        answer: 0
+      }
+    ]
+  },
+  italy: {
+    id: 'italy',
+    name: '義大利',
+    nameEn: 'Italy',
+    emoji: '🇮🇹',
+    x: 550, y: 135,
+    descEn: "Italy is in Southern Europe. It is known for its art, ancient history, and delicious food like pizza.",
+    descCn: "義大利位於南歐。它以藝術、古老歷史和像比薩這樣的美食聞名。",
+    features: [
+      { 
+        en: "Pizza", cn: "比薩", icon: "🍕",
+        desc: "A round, flat base of dough topped with tomatoes, cheese, and other ingredients."
+      },
+      { 
+        en: "Colosseum", cn: "羅馬競技場", icon: "🏟️",
+        desc: "An ancient amphitheater in Rome where gladiators used to fight."
+      },
+      { 
+        en: "Leaning Tower of Pisa", cn: "比薩斜塔", icon: "🏛️",
+        desc: "A bell tower famous for its unintended tilt to one side."
+      }
+    ],
+    quiz: [
+      {
+        q: "Which famous dish originated in Italy?",
+        options: ["Sushi", "Pizza", "Tacos"],
+        answer: 1
+      },
+      {
+        q: "What happened in the Colosseum?",
+        options: ["Gladiator fights", "Football games", "Swimming races"],
+        answer: 0
+      },
+      {
+        q: "What is special about the Tower of Pisa?",
+        options: ["It is made of gold", "It leans to one side", "It is the tallest building"],
+        answer: 1
+      }
+    ]
+  },
+  australia: {
+    id: 'australia',
+    name: '澳洲',
+    nameEn: 'Australia',
+    emoji: '🇦🇺',
+    x: 890, y: 327,
+    descEn: "Australia has unique animals that cannot be found anywhere else.",
+    descCn: "澳洲擁有在其他地方找不到的獨特動物。",
+    features: [
+      { 
+        en: "Kangaroo", cn: "袋鼠", icon: "🦘",
+        desc: "A large animal that hops on powerful legs and carries babies in a pouch."
+      },
+      { 
+        en: "Koala", cn: "無尾熊", icon: "🐨",
+        desc: "A cuddly animal that sleeps a lot and eats eucalyptus leaves."
+      },
+      { 
+        en: "Sydney Opera House", cn: "雪梨歌劇院", icon: "🎭",
+        desc: "A performing arts center famous for its roof that looks like white sails."
+      }
+    ],
+    quiz: [
+      {
+        q: "Where do Kangaroos carry their babies?",
+        options: ["On their back", "In a pouch", "In a nest"],
+        answer: 1
+      },
+      {
+        q: "What is the favorite food of Koalas?",
+        options: ["Bamboo", "Eucalyptus leaves", "Bananas"],
+        answer: 1
+      },
+      {
+        q: "What does the roof of the Sydney Opera House look like?",
+        options: ["Pyramids", "White sails", "Mushrooms"],
+        answer: 1
+      }
+    ]
+  },
+  egypt: {
+    id: 'egypt',
+    name: '埃及',
+    nameEn: 'Egypt',
+    emoji: '🇪🇬',
+    x: 597, y: 182,
+    descEn: "Egypt is famous for its ancient civilization and huge pyramids.",
+    descCn: "埃及以古文明和巨大的金字塔聞名。",
+    features: [
+      { 
+        en: "Pyramids", cn: "金字塔", icon: "🔺",
+        desc: "Huge stone tombs built for ancient pharaohs (kings) to rest."
+      },
+      { 
+        en: "Camel", cn: "駱駝", icon: "🐫",
+        desc: "An animal called the 'ship of the desert' because it carries people across sand."
+      },
+      { 
+        en: "The Sphinx", cn: "人面獅身像", icon: "🗿",
+        desc: "A giant statue with a human head and a lion's body."
+      }
+    ],
+    quiz: [
+      {
+        q: "Who were the Pyramids built for?",
+        options: ["Pharaohs (Kings)", "Soldiers", "Farmers"],
+        answer: 0
+      },
+      {
+        q: "Why are camels called 'ships of the desert'?",
+        options: ["They can swim", "They carry loads across sand", "They look like boats"],
+        answer: 1
+      },
+      {
+        q: "The Sphinx has the body of which animal?",
+        options: ["Horse", "Lion", "Eagle"],
+        answer: 1
+      }
+    ]
+  },
+  brazil: {
+    id: 'brazil',
+    name: '巴西',
+    nameEn: 'Brazil',
+    emoji: '🇧🇷',
+    x: 367, y: 295,
+    descEn: "Brazil is the largest country in South America, famous for nature and sports.",
+    descCn: "巴西是南美洲最大的國家，以自然景觀和運動聞名。",
+    features: [
+      { 
+        en: "Football (Soccer)", cn: "足球", icon: "⚽",
+        desc: "The most popular sport in Brazil, played with a round ball."
+      },
+      { 
+        en: "Amazon Rainforest", cn: "亞馬遜雨林", icon: "🌳",
+        desc: "The world's largest tropical rainforest, often called the 'Lungs of the Earth'."
+      },
+      { 
+        en: "Coffee", cn: "咖啡", icon: "☕",
+        desc: "Brazil is the world's largest producer of coffee beans."
+      }
+    ],
+    quiz: [
+      {
+        q: "What is the most popular sport in Brazil?",
+        options: ["Baseball", "Football (Soccer)", "Basketball"],
+        answer: 1
+      },
+      {
+        q: "What is a nickname for the Amazon Rainforest?",
+        options: ["The Green Desert", "Lungs of the Earth", "The Big Garden"],
+        answer: 1
+      },
+      {
+        q: "Brazil is the top producer of which drink ingredient?",
+        options: ["Tea leaves", "Coffee beans", "Cocoa"],
+        answer: 1
+      }
+    ]
+  }
+};
+
+// --- 組件 (Components) ---
+
+export default function WorldMapGame() {
+  const [selectedCountryId, setSelectedCountryId] = useState(null);
+  const [viewMode, setViewMode] = useState('info'); // 'info' or 'quiz' or 'result'
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [showFeedback, setShowFeedback] = useState(null); // null, 'correct', 'wrong'
+  
+  // 新增狀態: 用於區分是「單國測驗」還是「綜合測驗」
+  const [questions, setQuestions] = useState([]);
+  const [isGlobalMode, setIsGlobalMode] = useState(false);
+
+  const currentCountry = selectedCountryId ? countriesData[selectedCountryId] : null;
+
+  const handleCountryClick = (id) => {
+    setSelectedCountryId(id);
+    setIsGlobalMode(false);
+    setViewMode('info');
+    setQuizIndex(0);
+    setScore(0);
+    setShowFeedback(null);
+    setQuestions(countriesData[id].quiz); // 預設載入該國題目
+  };
+
+  const startQuiz = () => {
+    // 單國測驗模式
+    setIsGlobalMode(false);
+    setViewMode('quiz');
+    setQuizIndex(0);
+    setScore(0);
+    setShowFeedback(null);
+    if (selectedCountryId) {
+      setQuestions(countriesData[selectedCountryId].quiz);
+    }
+  };
+
+  // 新增：綜合測驗邏輯
+  const startGlobalQuiz = () => {
+    // 1. 收集所有國家的題目
+    const allQuestions = Object.values(countriesData).flatMap(country => country.quiz);
+    
+    // 2. 隨機打亂 (Fisher-Yates Shuffle)
+    for (let i = allQuestions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [allQuestions[i], allQuestions[j]] = [allQuestions[j], allQuestions[i]];
+    }
+    
+    // 3. 取前 5 題
+    const selectedQuestions = allQuestions.slice(0, 5);
+
+    // 4. 設定狀態
+    setSelectedCountryId(null); // 取消選取單一國家
+    setIsGlobalMode(true);
+    setQuestions(selectedQuestions);
+    setViewMode('quiz');
+    setQuizIndex(0);
+    setScore(0);
+    setShowFeedback(null);
+  };
+
+  const handleAnswer = (optionIndex) => {
+    if (showFeedback) return; // Prevent double clicking
+
+    const currentQuestion = questions[quizIndex];
+    const correct = currentQuestion.answer === optionIndex;
+    setShowFeedback(correct ? 'correct' : 'wrong');
+
+    if (correct) {
+      setScore(s => s + 1);
+    }
+
+    // Delay to show feedback then move next
+    setTimeout(() => {
+      setShowFeedback(null);
+      if (quizIndex < questions.length - 1) {
+        setQuizIndex(i => i + 1);
+      } else {
+        setViewMode('result');
+      }
+    }, 1500);
+  };
+
+  const resetGame = () => {
+    setSelectedCountryId(null);
+    setIsGlobalMode(false);
+    setViewMode('info');
+  };
+
+  return (
+    <div className="min-h-screen bg-sky-100 font-sans text-slate-800 flex flex-col items-center p-4">
+      {/* Header */}
+      <header className="w-full max-w-5xl bg-white rounded-2xl shadow-lg p-4 mb-6 flex justify-between items-center border-b-4 border-blue-500">
+        <div className="flex items-center gap-3">
+          <Globe className="text-blue-600 w-8 h-8" />
+          <h1 className="text-2xl md:text-3xl font-bold text-blue-700 tracking-tight">
+            World Explorer <span className="text-orange-500">知識大冒險</span>
+          </h1>
+        </div>
+        <div className="text-sm font-semibold text-slate-500 hidden md:block">
+          Click a map pin to start learning! • 點擊地圖標記開始學習！
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <div className="w-full max-w-6xl flex flex-col lg:flex-row gap-6">
+        
+        {/* Left: Map Area */}
+        <div className="flex-1 bg-blue-900 rounded-3xl overflow-hidden shadow-xl border-4 border-blue-300 relative group min-h-[300px] lg:h-[512px]">
+          {/* Real World Map Image (Equirectangular Projection) */}
+          <div className="absolute inset-0 bg-[#a5d8ff] w-full h-full">
+            <svg viewBox="0 0 1024 512" className="w-full h-full cursor-grab active:cursor-grabbing">
+              
+              {/* External Map Image */}
+              <image 
+                href="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Equirectangular_projection_SW.jpg/1024px-Equirectangular_projection_SW.jpg" 
+                x="0" 
+                y="0" 
+                width="1024" 
+                height="512" 
+                preserveAspectRatio="none"
+                opacity="0.9"
+              />
+
+              {/* Interactive Country Pins */}
+              {Object.values(countriesData).map((country) => (
+                <g 
+                  key={country.id} 
+                  onClick={() => handleCountryClick(country.id)}
+                  className="cursor-pointer hover:opacity-100 transition-all duration-300"
+                  style={{ opacity: selectedCountryId && selectedCountryId !== country.id ? 0.6 : 1 }}
+                >
+                  {/* Pulse Effect */}
+                  <circle cx={country.x} cy={country.y} r="15" className="fill-white animate-ping opacity-75" />
+                  
+                  {/* Pin Body */}
+                  <circle cx={country.x} cy={country.y} r="8" className={`fill-white stroke-2 ${selectedCountryId === country.id ? 'stroke-orange-500 scale-125' : 'stroke-blue-600'} transition-transform shadow-lg`} />
+                  
+                  {/* Pin Center Dot */}
+                  <circle cx={country.x} cy={country.y} r="3" className={selectedCountryId === country.id ? 'fill-orange-500' : 'fill-blue-600'} />
+                  
+                  {/* Emoji Flag (Floating above) */}
+                  <g className="transition-transform duration-300 hover:-translate-y-2">
+                     <rect x={country.x - 12} y={country.y - 35} width="24" height="20" rx="4" fill="white" className="shadow-md opacity-90" />
+                     <text x={country.x} y={country.y - 21} textAnchor="middle" fontSize="14" className="pointer-events-none select-none">{country.emoji}</text>
+                  </g>
+
+                  {/* Label (Show on hover or select) */}
+                  <g className={`transition-opacity duration-300 ${selectedCountryId === country.id ? 'opacity-100' : 'opacity-0 hover:opacity-100'}`}>
+                    <rect x={country.x - 40} y={country.y + 15} width="80" height="24" rx="12" fill="white" className="shadow-lg border border-slate-100" />
+                    <text x={country.x} y={country.y + 32} textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1e293b">{country.nameEn}</text>
+                  </g>
+                </g>
+              ))}
+            </svg>
+            <div className="absolute bottom-4 left-4 bg-white/90 px-3 py-1 rounded-full text-xs text-blue-900 font-bold pointer-events-none backdrop-blur-sm border border-white/50 shadow-sm">
+              Satellite Map View
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Info/Quiz Panel */}
+        <div className="w-full lg:w-[450px] flex flex-col">
+          {!selectedCountryId && !isGlobalMode ? (
+            // Empty State
+            <div className="flex-1 bg-white rounded-3xl shadow-xl p-8 flex flex-col items-center justify-center text-center border-b-8 border-slate-200">
+              <MapIcon className="w-24 h-24 text-slate-300 mb-6" />
+              <h2 className="text-2xl font-bold text-slate-700 mb-2">Ready to Explore?</h2>
+              <p className="text-slate-500 mb-8">
+                Tap any pin on the map to discover fun facts!
+                <br/>
+                <span className="text-sm mt-2 block">點擊地圖上的標記來探索！</span>
+              </p>
+              
+              {/* Global Quiz Button (New) */}
+              <button 
+                onClick={startGlobalQuiz}
+                className="w-full py-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl font-bold text-xl shadow-lg shadow-indigo-200 hover:shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3"
+              >
+                <Sparkles className="w-6 h-6 text-yellow-300" />
+                <div>
+                  <span className="block text-lg">Comprehensive Quiz</span>
+                  <span className="block text-sm font-normal opacity-90">綜合知識挑戰 (5題)</span>
+                </div>
+              </button>
+            </div>
+          ) : (
+            // Content Card
+            <div className={`flex-1 bg-white rounded-3xl shadow-xl overflow-hidden border-b-8 flex flex-col animate-fadeIn ${isGlobalMode ? 'border-violet-200' : 'border-orange-200'}`}>
+              
+              {/* Card Header */}
+              <div className={`p-6 flex items-center gap-4 ${isGlobalMode ? 'bg-violet-100' : 'bg-orange-100'}`}>
+                <div className="text-5xl shadow-sm bg-white rounded-full w-20 h-20 flex items-center justify-center">
+                  {isGlobalMode ? <Sparkles className="text-violet-500 w-10 h-10" /> : currentCountry?.emoji}
+                </div>
+                <div>
+                  <h2 className="text-2xl md:text-3xl font-bold text-slate-800">
+                    {isGlobalMode ? "Global Challenge" : currentCountry?.nameEn}
+                  </h2>
+                  <p className="text-lg text-slate-600 font-medium">
+                    {isGlobalMode ? "綜合知識測驗" : currentCountry?.name}
+                  </p>
+                </div>
+              </div>
+
+              {/* Card Body */}
+              <div className="p-6 flex-1 overflow-y-auto">
+                
+                {viewMode === 'info' && currentCountry && (
+                  <div className="space-y-6">
+                    {/* Description */}
+                    <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                      <p className="text-slate-800 text-lg mb-2 leading-relaxed font-medium">{currentCountry.descEn}</p>
+                      <p className="text-slate-500 text-sm border-t border-blue-200 pt-2 mt-2">{currentCountry.descCn}</p>
+                    </div>
+
+                    {/* Features */}
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <BookOpen className="w-4 h-4" /> Fun Facts & Vocabulary
+                      </h3>
+                      <div className="grid grid-cols-1 gap-3">
+                        {currentCountry.features.map((feature, idx) => (
+                          <div key={idx} className="flex items-start gap-4 bg-slate-50 p-3 rounded-xl hover:bg-orange-50 transition-colors border border-slate-100">
+                            <div className="text-3xl w-10 text-center pt-1">{feature.icon}</div>
+                            <div className="flex flex-col">
+                              <div className="flex items-baseline gap-2 flex-wrap">
+                                <span className="font-bold text-slate-700 text-lg">{feature.en}</span>
+                                <span className="text-sm text-slate-500 font-medium">{feature.cn}</span>
+                              </div>
+                              <span className="text-sm text-slate-600 mt-1 leading-snug">{feature.desc}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button 
+                      onClick={startQuiz}
+                      className="w-full mt-4 py-4 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl font-bold text-xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2"
+                    >
+                      <Trophy className="w-6 h-6" /> Take the Quiz!
+                    </button>
+                  </div>
+                )}
+
+                {viewMode === 'quiz' && (
+                  <div className="h-full flex flex-col">
+                    <div className="flex justify-between items-center mb-6">
+                      <h3 className="text-xl font-bold text-slate-700">Question {quizIndex + 1}/{questions.length}</h3>
+                      <div className="flex gap-1">
+                        {Array.from({ length: questions.length }).map((_, i) => (
+                          <div key={i} className={`w-2 h-2 rounded-full ${i < quizIndex ? 'bg-blue-500' : i === quizIndex ? 'bg-orange-500' : 'bg-slate-200'}`} />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex-1">
+                      <p className="text-xl font-medium text-slate-800 mb-6">
+                        {questions[quizIndex].q}
+                      </p>
+                      <div className="space-y-3">
+                        {questions[quizIndex].options.map((opt, idx) => {
+                          let btnClass = "w-full p-4 rounded-xl border-2 text-left font-semibold text-lg transition-all ";
+                          const isSelected = showFeedback !== null;
+                          const isCorrect = idx === questions[quizIndex].answer;
+                          
+                          if (!isSelected) {
+                            btnClass += "bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-700";
+                          } else {
+                            if (isCorrect) {
+                              btnClass += "bg-green-100 border-green-500 text-green-800";
+                            } else if (showFeedback === 'wrong' && !isCorrect) { 
+                              btnClass += "bg-white border-slate-100 text-slate-300"; 
+                            } else {
+                               btnClass += "bg-white border-slate-100 text-slate-300";
+                            }
+                          }
+
+                          return (
+                            <button 
+                              key={idx} 
+                              disabled={isSelected}
+                              onClick={() => handleAnswer(idx)}
+                              className={btnClass}
+                            >
+                              <div className="flex justify-between items-center">
+                                <span>{opt}</span>
+                                {isSelected && isCorrect && <CheckCircle className="text-green-600" />}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {showFeedback && (
+                      <div className={`mt-4 p-3 rounded-lg text-center font-bold animate-bounce ${showFeedback === 'correct' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                        {showFeedback === 'correct' ? 'Correct! 🎉' : 'Oops! Try the next one.'}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {viewMode === 'result' && (
+                  <div className="h-full flex flex-col items-center justify-center text-center">
+                    <Trophy className={`w-24 h-24 mb-4 ${score === questions.length ? 'text-yellow-400' : 'text-slate-300'}`} />
+                    <h2 className="text-3xl font-bold text-slate-800 mb-2">
+                      {isGlobalMode ? "Global Quiz Complete!" : "Quiz Complete!"}
+                    </h2>
+                    <p className="text-lg text-slate-500 mb-8">
+                      You scored <span className="text-4xl font-black text-blue-600 mx-2">{score}</span> / {questions.length}
+                    </p>
+                    
+                    <div className="space-y-3 w-full">
+                      {score === questions.length ? (
+                        <div className="bg-green-100 text-green-800 p-4 rounded-xl font-bold">
+                          Perfect! You are an expert! 🌟
+                        </div>
+                      ) : (
+                        <div className="bg-orange-100 text-orange-800 p-4 rounded-xl font-bold">
+                          Good job! Keep learning! 💪
+                        </div>
+                      )}
+                      
+                      <button 
+                        onClick={resetGame}
+                        className="w-full py-4 bg-slate-800 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-900 transition-colors"
+                      >
+                        <RefreshCcw className="w-5 h-5" /> Back to Map
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
